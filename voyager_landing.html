@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyager — Your Personal AI Travel Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #141010;
+    --paper: #F7F3EC;
+    --warm: #EDE5D4;
+    --gold: #A8813A;
+    --gold-light: #C9A55A;
+    --rust: #8C4A2F;
+    --stone: #7A6E62;
+    --faint: #E8E0D0;
+    --white: #FDFAF5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(247,243,236,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--stone);
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    padding: 10px 22px;
+    border-radius: 2px;
+    font-size: 12px !important;
+    letter-spacing: 1.2px !important;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--rust) !important; }
+
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    gap: 80px;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%;
+    height: 100%;
+    background: var(--warm);
+    z-index: 0;
+  }
+
+  .hero-left { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 300;
+    line-height: 1.12;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--rust); }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--stone);
+    max-width: 440px;
+    margin-bottom: 44px;
+  }
+
+  .hero-actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    padding: 16px 36px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.25s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--rust); transform: translateY(-1px); }
+
+  .btn-secondary {
+    font-size: 13px;
+    color: var(--stone);
+    text-decoration: none;
+    border-bottom: 1px solid var(--stone);
+    padding-bottom: 2px;
+    letter-spacing: 0.5px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-secondary:hover { color: var(--ink); border-color: var(--ink); }
+
+  .hero-right { position: relative; z-index: 1; }
+
+  .chat-mockup {
+    background: #1C1510;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.22), 0 8px 24px rgba(0,0,0,0.12);
+    animation: floatMockup 5s ease-in-out infinite;
+  }
+
+  @keyframes floatMockup {
+    0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+    50% { transform: translateY(-10px) rotate(0.5deg); }
+  }
+
+  .mockup-bar {
+    background: #120E0A;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mockup-dots { display: flex; gap: 6px; }
+  .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mockup-dot:nth-child(1) { background: #FF5F57; }
+  .mockup-dot:nth-child(2) { background: #FEBC2E; }
+  .mockup-dot:nth-child(3) { background: #28C840; }
+
+  .mockup-title { font-size: 12px; color: #6B5E50; letter-spacing: 0.5px; margin-left: 6px; }
+
+  .mockup-body { padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .mock-msg { display: flex; gap: 10px; align-items: flex-start; }
+  .mock-msg.user { flex-direction: row-reverse; }
+
+  .mock-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+
+  .mock-avatar.ai { background: linear-gradient(135deg, #A8813A, #8C4A2F); }
+  .mock-avatar.usr { background: rgba(107,94,80,0.3); }
+
+  .mock-bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+  }
+
+  .mock-msg.ai .mock-bubble {
+    background: rgba(245,239,224,0.07);
+    border: 1px solid rgba(168,129,58,0.2);
+    color: #C8B89A;
+    border-top-left-radius: 3px;
+  }
+
+  .mock-msg.user .mock-bubble {
+    background: rgba(168,129,58,0.18);
+    border: 1px solid rgba(168,129,58,0.25);
+    color: #D4C4A8;
+    border-top-right-radius: 3px;
+  }
+
+  .mock-bubble strong { color: #C9A55A; font-weight: 500; }
+
+  .trust-bar {
+    background: var(--ink);
+    padding: 22px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+  }
+
+  .trust-item { display: flex; align-items: center; gap: 10px; color: var(--stone); font-size: 13px; }
+  .trust-item span:first-child { font-size: 16px; }
+
+  .section { padding: 100px 60px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--gold); }
+
+  .section h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 300;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .section-sub { color: var(--stone); font-size: 16px; line-height: 1.7; max-width: 520px; margin-bottom: 70px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--faint); }
+
+  .step { background: var(--paper); padding: 48px 40px; }
+
+  .step-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 300;
+    color: var(--faint);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .step h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; margin-bottom: 12px; }
+  .step p { color: var(--stone); font-size: 14.5px; line-height: 1.7; }
+
+  .features-section { background: var(--warm); padding: 100px 60px; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--faint); margin-top: 60px; }
+
+  .feature { background: var(--warm); padding: 44px 40px; display: flex; gap: 22px; align-items: flex-start; transition: background 0.2s; }
+  .feature:hover { background: var(--paper); }
+
+  .feature-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .feature h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .feature p { color: var(--stone); font-size: 14px; line-height: 1.7; }
+
+  .pricing-section { padding: 100px 60px; text-align: center; }
+
+  .pricing-card { max-width: 480px; margin: 60px auto 0; border: 1px solid var(--faint); border-radius: 4px; overflow: hidden; }
+
+  .pricing-header { background: var(--ink); color: var(--paper); padding: 40px; }
+
+  .pricing-name { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 16px; }
+
+  .pricing-amount { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; line-height: 1; }
+  .pricing-amount sup { font-size: 28px; vertical-align: super; font-weight: 300; }
+
+  .pricing-period { color: var(--stone); font-size: 13px; margin-top: 6px; letter-spacing: 0.5px; }
+
+  .pricing-body { padding: 40px; background: var(--white); }
+
+  .pricing-features { list-style: none; text-align: left; margin-bottom: 36px; display: flex; flex-direction: column; gap: 14px; }
+
+  .pricing-features li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; color: var(--stone); line-height: 1.5; }
+  .pricing-features li::before { content: '✓'; color: var(--gold); font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+
+  .pricing-cta {
+    display: block;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    padding: 17px 40px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.2s;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .pricing-cta:hover { background: var(--rust); }
+  .pricing-note { margin-top: 16px; font-size: 12px; color: var(--stone); }
+
+  .faq-section { background: var(--warm); padding: 100px 60px; }
+  .faq-grid { max-width: 720px; margin: 60px auto 0; display: flex; flex-direction: column; gap: 2px; }
+
+  .faq-item { background: var(--paper); padding: 28px 32px; cursor: pointer; }
+
+  .faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    gap: 20px;
+  }
+
+  .faq-toggle { font-size: 20px; color: var(--gold); flex-shrink: 0; transition: transform 0.3s; line-height: 1; }
+
+  .faq-answer {
+    color: var(--stone);
+    font-size: 14.5px;
+    line-height: 1.75;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.3s;
+  }
+
+  .faq-item.open .faq-answer { max-height: 200px; padding-top: 16px; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+  footer {
+    background: var(--ink);
+    color: var(--stone);
+    padding: 48px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--paper); }
+  .footer-logo span { color: var(--gold); }
+
+  .footer-links { display: flex; gap: 28px; list-style: none; }
+  .footer-links a { color: var(--stone); text-decoration: none; font-size: 12px; letter-spacing: 0.5px; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--paper); }
+  .footer-copy { font-size: 12px; }
+
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; gap: 48px; }
+    .hero::before { display: none; }
+    .hero-right { order: -1; }
+    .section, .features-section, .pricing-section, .faq-section { padding: 70px 24px; }
+    .steps, .features-grid { grid-template-columns: 1fr; }
+    .trust-bar { padding: 22px 24px; gap: 28px; }
+    footer { padding: 40px 24px; flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">✦ Voyager<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="YOUR_STRIPE_LINK_HERE" class="nav-cta">Start Free Trial</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">AI-Powered Travel Planning</div>
+    <h1>Travel smarter.<br>Plan <em>without</em> the<br>overwhelm.</h1>
+    <p class="hero-desc">Voyager is an AI travel advisor that answers your questions, builds itineraries, and helps you plan confidently — without wading through endless blogs and review sites.</p>
+    <div class="hero-actions">
+      <a href="YOUR_STRIPE_LINK_HERE" class="btn-primary">Start 7-Day Free Trial</a>
+      <a href="#how-it-works" class="btn-secondary">See how it works</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="chat-mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dots">
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+          <div class="mockup-dot"></div>
+        </div>
+        <div class="mockup-title">Voyager — AI Travel Advisor</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mock-msg user">
+          <div class="mock-avatar usr">👤</div>
+          <div class="mock-bubble">I have 10 days and $3,000 for Japan in April. Where should I go?</div>
+        </div>
+        <div class="mock-msg ai">
+          <div class="mock-avatar ai">🧭</div>
+          <div class="mock-bubble"><strong>Perfect timing — April is cherry blossom season.</strong><br><br>For $3,000 I'd suggest Tokyo (4 nights) → Kyoto (3 nights) → Osaka (2 nights). Rail passes cover transport for ~$280. Budget ~$120/day for food and accommodation, leaving room for experiences.</div>
+        </div>
+        <div class="mock-msg user">
+          <div class="mock-avatar usr">👤</div>
+          <div class="mock-bubble">Can you build me a full day-by-day plan?</div>
+        </div>
+        <div class="mock-msg ai">
+          <div class="mock-avatar ai">🧭</div>
+          <div class="mock-bubble"><strong>Of course.</strong> Here's your Day 1 in Tokyo…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="trust-bar">
+  <div class="trust-item"><span>🔒</span><span>Cancel anytime, no questions asked</span></div>
+  <div class="trust-item"><span>✦</span><span>Powered by Claude AI</span></div>
+  <div class="trust-item"><span>🌍</span><span>200+ destinations covered</span></div>
+  <div class="trust-item"><span>💳</span><span>Secure payments via Stripe</span></div>
+</div>
+
+<section class="section" id="how-it-works">
+  <div class="section-label">Process</div>
+  <h2>Planning a trip used to take days.<br>Now it takes minutes.</h2>
+  <p class="section-sub">No more juggling 15 browser tabs. Just ask Voyager your questions and get real, specific answers tailored to your trip.</p>
+  <div class="steps">
+    <div class="step fade-in">
+      <div class="step-number">01</div>
+      <h3>Tell us about your trip</h3>
+      <p>Share your destination, budget, travel dates, and what kind of experience you're after. Voyager listens and remembers your preferences throughout the conversation.</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-number">02</div>
+      <h3>Get a personalized plan</h3>
+      <p>Voyager builds you a detailed itinerary with specific neighborhoods, restaurants, activities, and transit options — not generic suggestions you could find anywhere.</p>
+    </div>
+    <div class="step fade-in">
+      <div class="step-number">03</div>
+      <h3>Refine until it's perfect</h3>
+      <p>Ask follow-up questions, adjust your budget, swap out activities. Voyager responds in seconds and updates your plan on the fly until it's exactly right.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features-section" id="features">
+  <div class="section-label">What's included</div>
+  <h2>Everything you need to plan<br>with confidence.</h2>
+  <div class="features-grid">
+    <div class="feature fade-in">
+      <div class="feature-icon">🗺️</div>
+      <div>
+        <h3>Day-by-Day Itineraries</h3>
+        <p>Get a complete schedule broken down by day, with timing, neighborhoods, and specific venue recommendations — not vague lists.</p>
+      </div>
+    </div>
+    <div class="feature fade-in">
+      <div class="feature-icon">💰</div>
+      <div>
+        <h3>Real Budget Breakdowns</h3>
+        <p>Know what things actually cost. Voyager gives realistic estimates for accommodation, food, transport, and activities based on your budget.</p>
+      </div>
+    </div>
+    <div class="feature fade-in">
+      <div class="feature-icon">🛂</div>
+      <div>
+        <h3>Visa & Entry Requirements</h3>
+        <p>Get clear answers about visas, passport validity rules, and entry requirements — before you book anything.</p>
+      </div>
+    </div>
+    <div class="feature fade-in">
+      <div class="feature-icon">✈️</div>
+      <div>
+        <h3>Flight & Transport Guidance</h3>
+        <p>Learn the best ways to get around — when to book flights, which rail passes are worth it, and how to navigate local transit.</p>
+      </div>
+    </div>
+    <div class="feature fade-in">
+      <div class="feature-icon">🏨</div>
+      <div>
+        <h3>Where to Stay</h3>
+        <p>Voyager recommends the right neighborhoods for your style and budget — not just the first results on a booking site.</p>
+      </div>
+    </div>
+    <div class="feature fade-in">
+      <div class="feature-icon">🍜</div>
+      <div>
+        <h3>Local Food & Culture</h3>
+        <p>Discover what to eat, local customs, hidden gems, and how to experience a place beyond the tourist trail.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing-section" id="pricing">
+  <div class="section-label" style="justify-content:center">Pricing</div>
+  <h2>One plan. Everything included.</h2>
+  <p class="section-sub" style="margin:12px auto 0">No tiers, no add-ons, no upsells. One price for full access to your personal AI travel advisor.</p>
+  <div class="pricing-card fade-in">
+    <div class="pricing-header">
+      <div class="pricing-name">Voyager Monthly</div>
+      <div class="pricing-amount"><sup>$</sup>14</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+    </div>
+    <div class="pricing-body">
+      <ul class="pricing-features">
+        <li>Unlimited conversations with your AI travel advisor</li>
+        <li>Full itinerary planning for any destination worldwide</li>
+        <li>Budget breakdowns and realistic cost estimates</li>
+        <li>Visa and entry requirement guidance</li>
+        <li>Flight, transport, and accommodation advice</li>
+        <li>Local food, culture, and hidden gem recommendations</li>
+        <li>7-day free trial — no charge until day 8</li>
+      </ul>
+      <a href="YOUR_STRIPE_LINK_HERE" class="pricing-cta">Start Your Free Trial</a>
+      <p class="pricing-note">No credit card required to try. Cancel before day 8 and you won't be charged.</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq-section" id="faq">
+  <div class="section-label">Questions</div>
+  <h2>Honest answers to<br>common questions.</h2>
+  <div class="faq-grid">
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">Is this just a chatbot with generic advice? <span class="faq-toggle">+</span></div>
+      <div class="faq-answer">No. Voyager is powered by Claude, one of the most capable AI models available. It gives specific, tailored advice based on your actual trip details — budget, dates, interests, and travel style. It's much closer to talking to a knowledgeable friend than reading a travel blog.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">Can I cancel at any time? <span class="faq-toggle">+</span></div>
+      <div class="faq-answer">Yes, always. Cancel anytime from your account settings — no contracts, no cancellation fees. If you cancel, you keep access until the end of your billing period.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">Does Voyager book flights or hotels for me? <span class="faq-toggle">+</span></div>
+      <div class="faq-answer">Not directly — Voyager advises and plans, but doesn't make bookings on your behalf. Think of it as an expert advisor who tells you exactly what to book and where, then you make the bookings through your preferred sites.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">How current is the travel information? <span class="faq-toggle">+</span></div>
+      <div class="faq-answer">Voyager has deep knowledge about destinations, customs, costs, and logistics. For things that change frequently — like specific flight prices or visa rules — we recommend verifying with official sources before booking. Voyager will remind you when to do this.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">Is my payment information secure? <span class="faq-toggle">+</span></div>
+      <div class="faq-answer">Yes. All payments are processed by Stripe, used by millions of businesses worldwide and certified to the highest payment security standards. Voyager never sees or stores your card details.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">✦ Voyager<span>.</span></div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy Policy</a></li>
+    <li><a href="#">Terms of Service</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Voyager Travel AI. All rights reserved.</div>
+</footer>
+
+<script>
+  function toggleFaq(el) {
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 120);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
